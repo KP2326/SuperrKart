@@ -1,0 +1,23 @@
+# SuperKart deployment for GitHub Codespaces.
+# Runs the Flask backend and the Streamlit frontend as two containers on one shared network.
+#
+#   docker compose up --build
+#
+# Then in the Codespaces "Ports" tab, set port 7860 (backend) visibility to Public,
+# copy its forwarded URL, and paste it into the notebook as MODEL_ROOT_URL.
+services:
+  backend:
+    build: ./backend_files
+    container_name: superkart-backend
+    ports:
+      - "7860:7860"                     # Flask API  (make THIS port Public in the Ports tab)
+
+  frontend:
+    build: ./frontend_files
+    container_name: superkart-frontend
+    environment:
+      - API_URL=http://backend:7860     # frontend reaches the backend over the compose network
+    ports:
+      - "8501:7860"                     # Streamlit UI (open this one in the browser)
+    depends_on:
+      - backend
